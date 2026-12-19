@@ -611,6 +611,24 @@
             <p class="font-serif text-xl sm:text-2xl text-ivory tracking-wide">
               Invitación válida para ( <span id="passes-display" class="text-gold-light font-semibold px-1">&nbsp;&nbsp;</span> ) personas
             </p>
+          <div id="free-pass-box" class="hidden mt-4 space-y-2">
+            <label for="free-pass-input" class="block text-[11px] uppercase tracking-[0.2em] text-ivory/85">
+              Elige invitados (máx. 5)
+            </label>
+            <div class="flex items-center justify-center gap-3">
+              <button type="button" id="pass-minus" class="w-9 h-9 rounded-full border border-gold-light/60 text-ivory text-lg cursor-pointer">−</button>
+              <input
+                id="free-pass-input"
+                type="number"
+                min="1"
+                max="5"
+                value="1"
+                class="w-16 text-center rounded-xl bg-ivory/95 text-olive font-serif text-xl py-1"
+              />
+              <button type="button" id="pass-plus" class="w-9 h-9 rounded-full border border-gold-light/60 text-ivory text-lg cursor-pointer">+</button>
+            </div>
+          </div>
+        </div>
           </div>
         </div>
       </div>
@@ -943,5 +961,36 @@
     );
     document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
   </script>
+  <script>
+  (function () {
+    const params = new URLSearchParams(window.location.search);
+    const raw = (params.get("pases") || "").trim().toLowerCase();
+    const fixed = /^[1-9]\d*$/.test(raw) ? parseInt(raw, 10) : null;
+
+    const display = document.getElementById("passes-display");
+    const box = document.getElementById("free-pass-box");
+    const input = document.getElementById("free-pass-input");
+    const minus = document.getElementById("pass-minus");
+    const plus = document.getElementById("pass-plus");
+
+    if (fixed) {
+      if (display) display.textContent = fixed === 1 ? "1 pase" : `${fixed} pases`;
+      box?.classList.add("hidden");
+      return;
+    }
+
+    box?.classList.remove("hidden");
+    const setQty = (n) => {
+      const qty = Math.max(1, Math.min(5, parseInt(n, 10) || 1));
+      if (input) input.value = String(qty);
+      if (display) display.textContent = qty === 1 ? "1 pase" : `${qty} pases`;
+    };
+
+    setQty(input?.value || 1);
+    minus?.addEventListener("click", () => setQty(Number(input.value) - 1));
+    plus?.addEventListener("click", () => setQty(Number(input.value) + 1));
+    input?.addEventListener("change", () => setQty(input.value));
+  })();
+</script>
 </body>
 </html>
