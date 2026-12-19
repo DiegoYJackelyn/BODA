@@ -828,11 +828,35 @@
         const params = new URLSearchParams(window.location.search);
         const pases = params.get('pases');
         if (pases && !isNaN(pases) && Number(pases) > 0) {
-          const clean = Math.min(2, Math.floor(Number(pases)));
-          document.getElementById('passes-display').textContent = clean;
-          const guestInput = document.getElementById('rsvp-guests');
-          if (guestInput) guestInput.value = clean;
+      const clean = Math.min(2, Math.floor(Number(pases)));
+      
+      // 1. Cambia el número en la tarjeta verde
+      const passDisplay = document.getElementById('passes-display');
+      if (passDisplay) passDisplay.textContent = clean;
+
+      // 2. Cambia "personas" por "persona" si es 1
+      const passParent = passDisplay ? passDisplay.parentElement : null;
+      if (passParent && clean === 1) {
+        passParent.innerHTML = passParent.innerHTML.replace('personas', 'persona');
+      }
+
+      // 3. Bloquea el campo del formulario para que no puedan poner 2
+      const guestInput = document.getElementById('rsvp-guests');
+      if (guestInput) {
+        guestInput.value = clean;
+        guestInput.max = clean;
+        if (clean === 1) {
+          guestInput.min = 1;
+          guestInput.readOnly = true;
         }
+      }
+
+      // 4. Cambia el texto "(MÁX. 2)" por "(MÁX. 1)"
+      const guestLabel = document.querySelector('label[for="rsvp-guests"]');
+      if (guestLabel) {
+        guestLabel.textContent = `NÚMERO DE ASISTENTES (MÁX. ${clean})`;
+      }
+    }
       } catch (e) {
         // Silencioso si no hay parámetros válidos
       }
